@@ -3,22 +3,16 @@ import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { Footprints, CheckCircle2, Share2 } from 'lucide-react'
 import { useJourney } from '../app/useJourney'
-import type { Journey } from '../app/types'
 import { ScreenShell } from '../components/ScreenShell'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { SecondaryButton } from '../components/SecondaryButton'
 import { MotivationAvatar } from '../components/MotivationAvatar'
 import { copy } from '../content/copy.en'
 import { nextStepById } from '../content/nextSteps'
+import { recordOutcome } from '../lib/summary'
+import { dayLabel } from '../lib/planOptions'
+import { ActionLink } from '../components/ActionLink'
 import { shareOrFallback, appUrl } from '../lib/share'
-
-function summarize(journey: Journey): string {
-  const c = journey.concern
-  if (c?.area) return `your ${c.area.toLowerCase()}`
-  if (c?.text?.trim()) return c.text.trim().slice(0, 40)
-  if (c?.mood) return 'how you’ve been feeling'
-  return 'your health'
-}
 
 export function Confirmation() {
   const { journey, patch, next } = useJourney()
@@ -28,15 +22,9 @@ export function Confirmation() {
   useEffect(() => {
     if (wrote.current) return
     wrote.current = true
-    const now = new Date().toISOString()
-    const concernSummary = summarize(journey)
-    patch({
-      status: 'planned',
-      visitedBefore: true,
-      lastVisit: now,
-      lastConcernSummary: concernSummary,
-      history: [...(journey.history ?? []), { date: now, concernSummary, status: 'planned' }],
-    })
+    // Coming back to this screen is not a second check-in.
+    if (journey.status === 'planned' || journey.status === 'completed') return
+    patch(recordOutcome(journey, 'planned'))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -83,8 +71,15 @@ export function Confirmation() {
             )}
             {plan?.cue && plan?.time && (
               <p className="mt-1 font-body text-body text-ink-soft">
-                {plan.cue}, around {plan.time}.
+                {plan.cue}, around {plan.time}
+                {plan.at ? ` (${dayLabel(new Date(plan.at))})` : ''}.
               </p>
+            )}
+            {step && (
+              <>
+                <p className="mb-2 mt-4 font-body text-caption text-ink-soft">{copy.confirmation.doNow}</p>
+                <ActionLink step={step} />
+              </>
             )}
           </div>
         )}

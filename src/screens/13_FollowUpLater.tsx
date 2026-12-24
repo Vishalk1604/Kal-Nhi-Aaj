@@ -8,12 +8,16 @@ import { ProgressHint } from '../components/ProgressHint'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { SecondaryButton } from '../components/SecondaryButton'
 import { ChipSelect } from '../components/ChipSelect'
+import { ActionLink } from '../components/ActionLink'
+import { nextStepById } from '../content/nextSteps'
+import { recordOutcome } from '../lib/summary'
 import { copy } from '../content/copy.en'
 
 type Phase = 'intro' | 'reminder' | 'done'
 
 export function FollowUpLater() {
-  const { patch, back, goTo, reset } = useJourney()
+  const { journey, patch, back, goTo, home } = useJourney()
+  const step = nextStepById(journey.chosenStep)
   const [phase, setPhase] = useState<Phase>('intro')
   const [choice, setChoice] = useState<string>()
 
@@ -21,7 +25,7 @@ export function FollowUpLater() {
 
   function choose(opt: string) {
     setChoice(opt)
-    patch({ status: opt.startsWith('I went') ? 'completed' : 'rescheduling' })
+    patch(recordOutcome(journey, opt.startsWith('I went') ? 'completed' : 'rescheduling'))
     setPhase('done')
   }
 
@@ -37,9 +41,9 @@ export function FollowUpLater() {
         ) : phase === 'done' ? (
           <div className="space-y-2">
             {rescheduling && (
-              <SecondaryButton onClick={() => goTo('plan')}>Pick a new time</SecondaryButton>
+              <SecondaryButton onClick={() => goTo('plan')}>{copy.followuplater.newTime}</SecondaryButton>
             )}
-            <PrimaryButton onClick={reset}>{copy.followuplater.restart}</PrimaryButton>
+            <PrimaryButton onClick={home}>{copy.followuplater.home}</PrimaryButton>
           </div>
         ) : undefined
       }
@@ -89,8 +93,13 @@ export function FollowUpLater() {
                 </div>
               </motion.div>
 
+              {step && <ActionLink step={step} className="mt-4" />}
+
               <h2 className="mb-3 mt-8 font-display text-h2 text-ink">{copy.followuplater.howDidItGo}</h2>
-              <ChipSelect stacked options={copy.followuplater.options} value={choice} onChange={choose} />
+              <ChipSelect
+                stacked
+                label={copy.followuplater.howDidItGo}
+                options={copy.followuplater.options} value={choice} onChange={choose} />
             </motion.div>
           )}
 
@@ -107,10 +116,10 @@ export function FollowUpLater() {
                 <Heart size={38} strokeWidth={1.9} aria-hidden="true" />
               </span>
               <h1 className="text-balance font-display text-display-sm text-ink">
-                {copy.followuplater.doneTitle}
+                {rescheduling ? copy.followuplater.laterTitle : copy.followuplater.doneTitle}
               </h1>
               <p className="mt-3 max-w-[320px] text-pretty font-body text-body-lg text-ink-soft">
-                {copy.followuplater.doneBody}
+                {rescheduling ? copy.followuplater.laterBody : copy.followuplater.doneBody}
               </p>
             </motion.div>
           )}

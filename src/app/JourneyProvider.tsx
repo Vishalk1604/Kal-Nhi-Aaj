@@ -3,8 +3,11 @@
 //
 // State has two parts:
 //   • journey — the persisted data model (saved to localStorage on change)
-//   • step    — runtime navigation; resets to "welcome" each load (Phase 1)
+//   • step    — runtime navigation, mirrored into the browser's history
 // `direction` (+1 forward / -1 back) drives the AnimatePresence slide.
+//
+// Every step is a history entry, so the phone's back button (and the browser's)
+// moves one screen back instead of closing the app, and a refresh stays put.
 // ---------------------------------------------------------------------------
 
 import {
@@ -12,10 +15,11 @@ import {
   useEffect,
   useMemo,
   useReducer,
+  useRef,
   type ReactNode,
 } from 'react'
-import type { Journey } from './types'
-import { LINEAR_FLOW, type StepId } from './steps'
+import { emptyJourney, type Journey } from './types'
+import { LINEAR_FLOW, PHASE_OF, type StepId } from './steps'
 import { nextStep, prevStep } from './screenMachine'
 import { loadJourney, saveJourney } from '../lib/storage'
 
@@ -29,7 +33,7 @@ type Action =
   | { type: 'patch'; payload: Partial<Journey> }
   | { type: 'next' }
   | { type: 'back' }
-  | { type: 'goTo'; payload: StepId }
+  | { type: 'goTo'; payload: StepId; direction?: number }
   | { type: 'reset' }
 
 /** Shallow-merge, but merge one level deep for plain-object fields
@@ -63,24 +67,37 @@ function reducer(state: State, action: Action): State {
       return { ...state, step, direction: 1 }
     }
     case 'back': {
-      const step = prevStep(state.step)
+      const step = prevStep(state.step, state.journey)
       return { ...state, step, direction: -1 }
     }
     case 'goTo':
       return {
         ...state,
         step: action.payload,
-        direction: directionBetween(state.step, action.payload),
+        direction: action.direction ?? directionBetween(state.step, action.payload),
       }
     case 'reset':
-      return { journey: loadFresh(), step: 'welcome', direction: -1 }
+      return { journey: { ...emptyJourney }, step: 'welcome', direction: -1 }
     default:
       return state
   }
 }
 
-function loadFresh(): Journey {
-  return { version: 1, visitedBefore: false }
+type HistoryState = { kna: true; step: StepId; depth: number }
+
+function readHistory(): HistoryState | null {
+  const s = window.history.state as HistoryState | null
+  return s?.kna && s.step in PHASE_OF ? s : null
+}
+
+/** Steps past the start only make sense while there is a check-in to show. */
+function stepFor(journey: Journey, step: StepId | undefined): StepId {
+  return step && journey.motivation ? step : 'welcome'
+}
+
+function init(): State {
+  const journey = loadJourney()
+  return { journey, step: stepFor(journey, readHistory()?.step), direction: 1 }
 }
 
 export type JourneyContextValue = {
@@ -91,22 +108,47 @@ export type JourneyContextValue = {
   next: () => void
   back: () => void
   goTo: (s: StepId) => void
+  /** Back to the welcome screen, keeping everything saved on this phone. */
+  home: () => void
+  /** Clear everything saved on this phone. */
   reset: () => void
 }
 
 export const JourneyContext = createContext<JourneyContextValue | null>(null)
 
 export function JourneyProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(
-    reducer,
-    undefined,
-    (): State => ({ journey: loadJourney(), step: 'welcome', direction: 1 }),
-  )
+  const [state, dispatch] = useReducer(reducer, undefined, init)
+  const journeyRef = useRef(state.journey)
+  const depthRef = useRef(readHistory()?.depth ?? 0)
 
   // Persist the journey whenever it changes. Stays entirely on-device.
   useEffect(() => {
+    journeyRef.current = state.journey
     saveJourney(state.journey)
   }, [state.journey])
+
+  // Mirror forward moves into the browser history…
+  useEffect(() => {
+    const here = readHistory()
+    if (here?.step === state.step) return
+    const entry: HistoryState = { kna: true, step: state.step, depth: here ? here.depth + 1 : 0 }
+    if (here) window.history.pushState(entry, '')
+    else window.history.replaceState(entry, '')
+    depthRef.current = entry.depth
+  }, [state.step])
+
+  // …and follow the browser when it moves by itself.
+  useEffect(() => {
+    const onPop = () => {
+      const here = readHistory()
+      const depth = here?.depth ?? 0
+      const direction = depth < depthRef.current ? -1 : 1
+      depthRef.current = depth
+      dispatch({ type: 'goTo', payload: stepFor(journeyRef.current, here?.step), direction })
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   const value = useMemo<JourneyContextValue>(
     () => ({
@@ -115,8 +157,16 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
       direction: state.direction,
       patch: (p) => dispatch({ type: 'patch', payload: p }),
       next: () => dispatch({ type: 'next' }),
-      back: () => dispatch({ type: 'back' }),
+      back: () => {
+        if (depthRef.current > 0) window.history.back()
+        else dispatch({ type: 'back' })
+      },
       goTo: (s) => dispatch({ type: 'goTo', payload: s }),
+      home: () => {
+        // Unwind to the first entry so "back" from home leaves the app.
+        if (depthRef.current > 0) window.history.go(-depthRef.current)
+        else dispatch({ type: 'goTo', payload: 'welcome' })
+      },
       reset: () => dispatch({ type: 'reset' }),
     }),
     [state.journey, state.step, state.direction],

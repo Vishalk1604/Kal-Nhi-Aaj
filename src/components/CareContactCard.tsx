@@ -5,24 +5,25 @@
 // ---------------------------------------------------------------------------
 
 import { motion } from 'framer-motion'
-import { Send, CheckCircle2 } from 'lucide-react'
+import { Send, CheckCircle2, X } from 'lucide-react'
 import type { CareContact } from '../app/types'
 import { RELATION_ICON, careInkFor } from '../content/avatars'
 import { copy } from '../content/copy.en'
 
 const STATUS_STYLE: Record<NonNullable<CareContact['status']>, { bg: string; fg: string; label: string }> = {
   none: { bg: 'rgba(43,36,32,0.07)', fg: '#7A6F68', label: copy.careCircle.statusNone },
-  nudged: { bg: 'rgba(224,121,90,0.14)', fg: '#B9512F', label: copy.careCircle.statusNudged },
-  'checked-in': { bg: 'rgba(143,169,138,0.20)', fg: '#5E7A59', label: copy.careCircle.statusCheckedIn },
+  nudged: { bg: 'rgba(224,121,90,0.14)', fg: '#A84626', label: copy.careCircle.statusNudged },
+  'checked-in': { bg: 'rgba(143,169,138,0.20)', fg: '#4F6B4A', label: copy.careCircle.statusCheckedIn },
 }
 
 type Props = {
   contact: CareContact
   onRemind: () => void
+  onRemove: () => void
   onMarkCheckedIn: () => void
 }
 
-export function CareContactCard({ contact, onRemind, onMarkCheckedIn }: Props) {
+export function CareContactCard({ contact, onRemind, onRemove, onMarkCheckedIn }: Props) {
   const Icon = RELATION_ICON[contact.relation]
   const color = contact.avatarColor ?? '#F7DFCB'
   const status = contact.status ?? 'none'
@@ -56,6 +57,14 @@ export function CareContactCard({ contact, onRemind, onMarkCheckedIn }: Props) {
             {copy.careCircle.remind}
           </motion.button>
         )}
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={copy.careCircle.remove(contact.name)}
+          className="-mr-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-ink/5"
+        >
+          <X size={18} strokeWidth={2.2} aria-hidden="true" />
+        </button>
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-2">

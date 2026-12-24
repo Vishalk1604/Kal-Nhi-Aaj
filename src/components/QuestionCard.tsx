@@ -12,7 +12,7 @@ export function QuestionCard({ prompt, options, value, onAnswer }: Props) {
   return (
     <div className="rounded-card border border-line bg-surface p-6 shadow-soft">
       <h2 className="mb-5 font-display text-h2 text-ink">{prompt}</h2>
-      <ChipSelect stacked options={options} value={value} onChange={onAnswer} />
+      <ChipSelect stacked label={prompt} options={options} value={value} onChange={onAnswer} />
     </div>
   )
 }

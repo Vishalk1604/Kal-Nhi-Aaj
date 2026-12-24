@@ -27,12 +27,12 @@ export type AvatarOption = {
 }
 
 export const AVATARS: AvatarOption[] = [
-  { id: 'kids', type: 'kids', label: 'my kids', caption: 'My kids', Icon: Baby, bg: '#F7DFCB', fg: '#B9512F' },
-  { id: 'parents', type: 'parents', label: 'my parents', caption: 'My parents', Icon: HeartHandshake, bg: '#E7EBE2', fg: '#5E7A59' },
-  { id: 'partner', type: 'partner', label: 'my partner', caption: 'My partner', Icon: Heart, bg: '#F7DFCB', fg: '#B9512F' },
-  { id: 'self', type: 'self', label: 'myself', caption: 'Myself', Icon: User, bg: '#E7EBE2', fg: '#5E7A59' },
-  { id: 'work', type: 'work', label: 'my work & dreams', caption: 'My work / dream', Icon: Sprout, bg: '#F7DFCB', fg: '#B9512F' },
-  { id: 'other', type: 'other', label: 'someone I love', caption: 'Someone else', Icon: Sparkles, bg: '#E7EBE2', fg: '#5E7A59' },
+  { id: 'kids', type: 'kids', label: 'my kids', caption: 'My kids', Icon: Baby, bg: '#F7DFCB', fg: '#A84626' },
+  { id: 'parents', type: 'parents', label: 'my parents', caption: 'My parents', Icon: HeartHandshake, bg: '#E7EBE2', fg: '#4F6B4A' },
+  { id: 'partner', type: 'partner', label: 'my partner', caption: 'My partner', Icon: Heart, bg: '#F7DFCB', fg: '#A84626' },
+  { id: 'self', type: 'self', label: 'myself', caption: 'Myself', Icon: User, bg: '#E7EBE2', fg: '#4F6B4A' },
+  { id: 'work', type: 'work', label: 'my work & dreams', caption: 'My work / dream', Icon: Sprout, bg: '#F7DFCB', fg: '#A84626' },
+  { id: 'other', type: 'other', label: 'someone I love', caption: 'Someone else', Icon: Sparkles, bg: '#E7EBE2', fg: '#4F6B4A' },
 ]
 
 export function avatarById(id?: string): AvatarOption | undefined {
@@ -59,5 +59,5 @@ export function careColorFor(index: number): string {
 
 /** Readable accent ink for a given soft fill (warm fills → terracotta; sage → sage). */
 export function careInkFor(color: string): string {
-  return color.startsWith('#E') ? '#5E7A59' : '#B9512F'
+  return color.startsWith('#E') ? '#4F6B4A' : '#A84626'
 }

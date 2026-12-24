@@ -23,7 +23,7 @@ export function Reassure() {
         transition={{ duration: 0.55, ease: [0.22, 0.61, 0.36, 1] }}
         className="flex flex-col items-center text-center"
       >
-        <span className="mb-7 grid h-20 w-20 place-items-center rounded-full bg-sage/18 text-sage-d">
+        <span className="mb-7 grid h-20 w-20 place-items-center rounded-full bg-sage/[0.18] text-sage-d">
           <Users size={38} strokeWidth={1.9} aria-hidden="true" />
         </span>
 

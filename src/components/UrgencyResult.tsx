@@ -12,9 +12,9 @@ import { Disclaimer } from './Disclaimer'
 const ORDER: UrgencyBand[] = ['when-you-can', 'soon', 'today']
 
 const META: Record<UrgencyBand, { tint: string; ink: string; bar: string }> = {
-  'when-you-can': { tint: 'rgba(143,169,138,0.16)', ink: '#5E7A59', bar: '#8FA98A' },
-  soon: { tint: 'rgba(224,121,90,0.14)', ink: '#B9512F', bar: '#E0795A' },
-  today: { tint: 'rgba(185,81,47,0.14)', ink: '#B9512F', bar: '#B9512F' },
+  'when-you-can': { tint: 'rgba(143,169,138,0.16)', ink: '#4F6B4A', bar: '#8FA98A' },
+  soon: { tint: 'rgba(224,121,90,0.14)', ink: '#A84626', bar: '#E0795A' },
+  today: { tint: 'rgba(185,81,47,0.14)', ink: '#A84626', bar: '#A84626' },
 }
 
 export function UrgencyResult({ band }: { band: UrgencyBand }) {
@@ -48,9 +48,9 @@ export function UrgencyResult({ band }: { band: UrgencyBand }) {
         Your read
       </span>
 
-      <h2 className="mt-3 font-display text-h2" style={{ color: meta.ink }}>
+      <h1 className="mt-3 font-display text-h2" style={{ color: meta.ink }}>
         {active.label}
-      </h2>
+      </h1>
       <p className="mt-2 font-body text-body text-ink-soft">{active.why}</p>
 
       <div className="mt-5 border-t border-line pt-4">

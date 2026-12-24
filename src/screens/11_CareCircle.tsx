@@ -42,12 +42,13 @@ export function CareCircle() {
   }
 
   async function remind(contact: CareContact) {
-    updateContact(contact.id, { status: 'nudged', lastNudged: new Date().toISOString() })
-    patch({ buddyShared: true })
-    await shareOrFallback({
+    const result = await shareOrFallback({
       title: copy.appName,
       text: copy.careCircle.nudgeMessage(contact.name, appUrl()),
     })
+    if (result === 'cancelled' || result === 'failed') return
+    updateContact(contact.id, { status: 'nudged', lastNudged: new Date().toISOString() })
+    patch({ buddyShared: true })
   }
 
   return (
@@ -87,6 +88,7 @@ export function CareCircle() {
                 <CareContactCard
                   contact={c}
                   onRemind={() => remind(c)}
+                  onRemove={() => setCircle(circle.filter((x) => x.id !== c.id))}
                   onMarkCheckedIn={() => updateContact(c.id, { status: 'checked-in', lastCheckIn: new Date().toISOString() })}
                 />
               </motion.div>

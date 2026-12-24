@@ -8,6 +8,7 @@ import { ProgressHint } from '../components/ProgressHint'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { VoiceButton } from '../components/VoiceButton'
 import { isSpeechSupported } from '../lib/speech'
+import { evaluateWords } from '../content/redFlagRules'
 import { copy } from '../content/copy.en'
 
 const AREAS = [
@@ -23,6 +24,12 @@ export function Concern() {
   const { journey, patch, next, back } = useJourney()
   const concern = journey.concern ?? {}
   const canContinue = Boolean(concern.area || concern.text?.trim() || concern.mood)
+
+  function handleContinue() {
+    // Words like "I can't breathe" go straight to help, not to more questions.
+    patch({ redFlag: evaluateWords(concern.text), redFlagAt: 'concern', redFlagSeen: undefined })
+    next()
+  }
 
   // Voice dictation streams into the same text field. `baseText` is the text
   // present when listening began, so dictated phrases append cleanly.
@@ -48,7 +55,7 @@ export function Concern() {
       onBack={back}
       progress={<ProgressHint />}
       footer={
-        <PrimaryButton onClick={next} disabled={!canContinue}>
+        <PrimaryButton onClick={handleContinue} disabled={!canContinue}>
           {copy.concern.cta}
         </PrimaryButton>
       }
@@ -108,6 +115,7 @@ export function Concern() {
           <VoiceButton onTranscript={handleTranscript} onListeningChange={handleListeningChange} />
         </div>
         <textarea
+          aria-label={copy.concern.textHeading}
           value={concern.text ?? ''}
           onChange={(e) => patch({ concern: { text: e.target.value } })}
           placeholder={listening ? copy.concern.listening : copy.concern.textPlaceholder}

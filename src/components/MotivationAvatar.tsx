@@ -27,7 +27,7 @@ export function MotivationAvatar({ size = 96, className = '' }: { size?: number;
   return (
     <span
       className={`grid place-items-center rounded-full shadow-soft ${className}`}
-      style={{ width: size, height: size, backgroundColor: av?.bg ?? '#F7DFCB', color: av?.fg ?? '#B9512F' }}
+      style={{ width: size, height: size, backgroundColor: av?.bg ?? '#F7DFCB', color: av?.fg ?? '#A84626' }}
     >
       {Icon && <Icon size={Math.round(size * 0.46)} strokeWidth={1.9} aria-hidden="true" />}
     </span>

@@ -16,6 +16,7 @@ export function Followups() {
   const [index, setIndex] = useState(0)
   const [beat, setBeat] = useState(false)
   const timer = useRef<number | undefined>(undefined)
+  const busy = useRef(false)
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
@@ -24,6 +25,8 @@ export function Followups() {
   const progressLabel = copy.followups.progress[Math.min(index, copy.followups.progress.length - 1)]
 
   function answer(option: string) {
+    if (busy.current) return // a second tap while we move on must not skip a screen
+    busy.current = true
     const merged = { ...(journey.followups ?? {}), [q.id]: option }
     patch({ followups: { [q.id]: option } })
     setBeat(true)
@@ -31,18 +34,33 @@ export function Followups() {
       setBeat(false)
       if (index < questions.length - 1) {
         setIndex(index + 1)
+        busy.current = false
       } else {
         // Last answer — evaluate illustrative rules, then route (red flag branches).
         const synthetic = { ...journey, followups: merged }
-        patch({ redFlag: evaluateRedFlag(synthetic), urgencyBand: deriveUrgency(synthetic) })
+        const flag = evaluateRedFlag(synthetic)
+        patch({
+          // Already shown for this concern and they chose to carry on? Once is enough.
+          redFlag: flag === journey.redFlagSeen ? null : flag,
+          redFlagAt: 'followups',
+          urgencyBand: deriveUrgency(synthetic),
+        })
         next()
       }
     }, 650)
   }
 
+  function goBack() {
+    window.clearTimeout(timer.current)
+    busy.current = false
+    setBeat(false)
+    if (index > 0) setIndex(index - 1)
+    else back()
+  }
+
   return (
     <ScreenShell
-      onBack={index > 0 ? () => setIndex(index - 1) : back}
+      onBack={goBack}
       progress={<ProgressHint />}
     >
       <div className="flex h-full flex-col pt-4">

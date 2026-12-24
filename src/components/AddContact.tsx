@@ -31,6 +31,7 @@ export function AddContact({ onAdd, onCancel }: Props) {
     >
       <input
         type="text"
+        aria-label={copy.careCircle.namePlaceholder}
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder={copy.careCircle.namePlaceholder}
@@ -54,7 +55,7 @@ export function AddContact({ onAdd, onCancel }: Props) {
               transition={{ type: 'spring', stiffness: 320, damping: 26 }}
               className={[
                 'inline-flex min-h-[44px] items-center gap-1.5 rounded-chip px-4 font-body text-caption font-bold transition-colors',
-                selected ? 'bg-terracotta text-surface' : 'border border-line bg-bg text-ink hover:bg-peach/40',
+                selected ? 'bg-terracotta-d text-surface' : 'border border-line bg-bg text-ink hover:bg-peach/40',
               ].join(' ')}
             >
               <Icon size={15} strokeWidth={2.2} aria-hidden="true" />

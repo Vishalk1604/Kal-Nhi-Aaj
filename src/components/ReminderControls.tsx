@@ -1,15 +1,15 @@
 // ---------------------------------------------------------------------------
 // ReminderControls — make the plan's reminder real.
 //   • "Add to calendar" → downloads a .ics (reliable, works when app is closed)
-//   • "Remind me here"  → opt-in Notification ping (demo flourish; tab-only)
+//   • "Remind me here"  → opt-in Notification ping (works while the tab is open)
 // Honest about the difference. All client-side. (plan.md §10.4)
 // ---------------------------------------------------------------------------
 
 import { useState } from 'react'
 import { CalendarPlus, BellRing, Check } from 'lucide-react'
 import { useJourney } from '../app/useJourney'
-import { planToDate, buildIcs, downloadIcs } from '../lib/ics'
-import { requestNotificationPermission, scheduleDemoPing } from '../lib/notify'
+import { buildIcs, downloadIcs } from '../lib/ics'
+import { requestNotificationPermission, schedulePing } from '../lib/notify'
 import { appUrl } from '../lib/share'
 import { nextStepById } from '../content/nextSteps'
 import { copy } from '../content/copy.en'
@@ -19,34 +19,43 @@ type NotifState = 'idle' | 'set' | 'blocked' | 'unsupported'
 export function ReminderControls() {
   const { journey, patch } = useJourney()
   const plan = journey.plan ?? {}
-  const [added, setAdded] = useState(false)
-  const [notif, setNotif] = useState<NotifState>('idle')
+  // Remember WHICH moment each reminder was set for: picking another time must
+  // not leave a stale "Added" tick behind.
+  const [addedFor, setAddedFor] = useState<string>()
+  const [notifFor, setNotifFor] = useState<string>()
+  const [notifState, setNotif] = useState<NotifState>('idle')
+  const added = Boolean(plan.at) && addedFor === plan.at
+  const notif = notifState === 'set' && notifFor !== plan.at ? 'idle' : notifState
 
   function addToCalendar() {
-    const start = planToDate(plan.cue, plan.time)
-    const stepTitle = nextStepById(journey.chosenStep)?.title ?? 'A health check-in'
+    if (!plan.at) return
+    const start = new Date(plan.at)
+    const step = nextStepById(journey.chosenStep)
+    const what = step ? `${step.title}: ${step.href.replace('tel:', 'call ')}` : 'A health check-in'
     const ics = buildIcs({
       start,
       summary: copy.plan.icsSummary,
-      description: `${stepTitle}. Two minutes — that's all. From Kal Nahi, Aaj: ${appUrl()}`,
+      description: `${what}\nFrom Kal Nahi, Aaj: ${appUrl()}`,
       alarmMinutesBefore: 10,
     })
     const ok = downloadIcs('health-check-in.ics', ics)
     if (ok) {
-      setAdded(true)
+      setAddedFor(plan.at)
       patch({ plan: { ...plan, reminderSet: true } })
     }
   }
 
   async function remindHere() {
+    if (!plan.at) return
     const perm = await requestNotificationPermission()
     if (perm === 'unsupported') {
       setNotif('unsupported')
       return
     }
     if (perm === 'granted') {
-      scheduleDemoPing(5000, copy.plan.pingTitle, copy.plan.pingBody(plan.time ?? 'now'))
+      schedulePing(new Date(plan.at), copy.plan.pingTitle, copy.plan.pingBody(plan.time ?? 'now'))
       setNotif('set')
+      setNotifFor(plan.at)
       patch({ plan: { ...plan, reminderSet: true } })
     } else {
       setNotif('blocked')

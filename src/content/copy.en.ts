@@ -27,7 +27,9 @@ export const copy = {
     // Returning greeting (10.1) — warm + specific, remembered only on this device.
     returning: (lastConcern: string, when?: string) =>
       `Welcome back. You took a brave step ${when ? when + ' ' : ''}about ${lastConcern}. How are you feeling today?`,
-    returningSub: 'Picking up only on this phone — your circle and your last plan are still here.',
+    returningSub: 'Remembered only on this phone.',
+    planHeading: 'Your plan',
+    howDidItGo: 'How did it go?',
     returningCta: 'Start today’s check-in',
     clearData: 'Start fresh',
     clearConfirmQ: 'Clear everything saved on this phone?',
@@ -86,6 +88,7 @@ export const copy = {
     photoChange: 'Change photo',
     photoRemove: 'Use an illustration instead',
     photoNote: 'Your photo stays on this phone — it’s never uploaded.',
+    photoFailed: 'That photo couldn’t be opened. Try a JPG or PNG, or pick a picture above.',
     photoFallbackLabel: 'the people I love',
     cta: 'Continue',
   },
@@ -132,9 +135,9 @@ export const copy = {
     cta: 'Continue',
     skipText: 'I’m not sure how to describe it',
     // Voice input (Web Speech API)
-    listening: 'Listening… just talk, in any language you like.',
+    listening: 'Listening… just talk, English works best.',
     listeningHint: 'Listening… tap the square to stop.',
-    voiceNote: 'Tap the mic to speak instead. Voice uses your browser’s speech service.',
+    voiceNote: 'Tap the mic to speak instead. This is the one thing that can leave your phone: your browser’s speech service turns the audio into text.',
   },
 
   followups: {
@@ -165,7 +168,7 @@ export const copy = {
     bands: {
       'when-you-can': {
         label: 'Good to check when you can',
-        why: 'Nothing here points to an emergency. A relaxed check-up will put your mind at ease.',
+        why: 'Nothing you told us matched the urgent signs we look for. A relaxed check-up is still a good idea. If it changes or gets worse, get seen sooner.',
       },
       soon: {
         label: 'Worth a check soon',
@@ -182,7 +185,7 @@ export const copy = {
 
   reassure: {
     title: "You're not overreacting.",
-    body: 'Most people who checked a concern like this said they felt relieved afterwards — whatever the result.',
+    body: 'Doctors see worries like this every day. Knowing where you stand is lighter than wondering.',
     sub: 'Asking is the strong move, not the anxious one.',
     cta: 'Show me one easy step',
   },
@@ -198,28 +201,22 @@ export const copy = {
     title: "Let's make it stick.",
     sub: 'A plan tied to something you already do is far more likely to happen.',
     cueHeading: 'When works?',
-    cues: [
-      'After I drop the kids tomorrow',
-      'After dinner tonight',
-      'Saturday morning',
-      'On my lunch break',
-    ],
+    todayNote: 'Your answers say today is best, so these are the soonest times.',
     timeHeading: 'Around what time?',
-    line: (cue: string, time: string) =>
-      `${cue}, around ${time}. A 2-minute call — that's all.`,
+    line: (cue: string, time: string, day: string) => `${cue}, around ${time} (${day}). That’s all.`,
     reminderHeading: 'Want a nudge?',
     addToCalendar: 'Add to calendar',
     addedToCalendar: 'Added — check your downloads',
     remindHere: 'Remind me here',
-    remindHereSet: 'Okay — I’ll ping you while this stays open.',
+    remindHereSet: 'Okay — I’ll ping you 10 minutes before, while this stays open.',
     // (former placeholder note removed — reminders are real now)
     notifBlocked: 'Notifications are blocked in your browser. The calendar event still works.',
     notifUnsupported: 'This browser can’t do in-app reminders — use the calendar.',
     reminderHonest: 'The calendar works even when this app is closed. The in-app ping only works while this tab is open.',
-    icsSummary: 'My 2-minute health call',
+    icsSummary: 'My small step for my health',
     pingTitle: 'Kal Nahi, Aaj',
     pingBody: (time: string) =>
-      `It’s almost ${time}. You promised yourself a 2-minute call — you’ve got this.`,
+      `It’s almost ${time}. You promised yourself one small step — you’ve got this.`,
     cta: "That's my plan",
   },
 
@@ -244,11 +241,12 @@ export const copy = {
     statusNudged: 'You sent them a nudge',
     statusCheckedIn: 'Checked in ✓',
     remind: 'Remind them',
+    remove: (name: string) => `Remove ${name}`,
     markCheckedIn: 'Mark as checked in',
     // The caring nudge message ({link} replaced with the app URL)
     nudgeMessage: (name: string, link: string) =>
       `Hey ${name}, take 2 minutes for yourself today — I just did a quick, private health check-in and thought of you. Want to do it too? ${link}`,
-    syncNote: 'Seeing when they actually check in (on their own phone) is coming with a future update.',
+    syncNote: 'We can’t see their phone. Mark them as checked in once they tell you.',
     continueCta: 'Continue',
     skip: 'Skip — just me for now',
   },
@@ -258,6 +256,7 @@ export const copy = {
     body: (forWhom: string) => `That took courage. You've planned this — for ${forWhom}, and for you.`,
     bodyNoMotivation: "That took courage. You've planned this — for you.",
     progressNote: 'One small step, done.',
+    doNow: 'Or do it right now',
     shareHeading: 'Let someone know?',
     shareSub: 'A quiet word can mean a lot — and might nudge them to look after themselves too.',
     shareCta: 'Share that I took my step',
@@ -271,12 +270,15 @@ export const copy = {
     sub: 'No nagging. Just one warm nudge when your time comes around.',
     previewCta: 'Show me what the reminder looks like',
     reminderTitle: "It's almost time.",
-    reminderBody: 'You promised yourself a 2-minute call. Here is the number — you’ve got this.',
+    reminderBody: 'You promised yourself one small step. You’ve got this.',
     howDidItGo: 'How did it go?',
     options: ['I went ✓', "Couldn't make it", 'Rescheduling'],
     doneTitle: 'Proud of you.',
     doneBody: 'Whatever the result, you showed up for yourself. That is the whole point.',
-    restart: 'Start over',
+    laterTitle: 'That’s okay. It still counts.',
+    laterBody: 'Life gets in the way. Pick a new time while it’s on your mind.',
+    newTime: 'Pick a new time',
+    home: 'Back to home',
   },
 
   redFlag: {
@@ -289,17 +291,34 @@ export const copy = {
     ],
     disclaimer: "This app doesn't diagnose. When in doubt, get a real person to look.",
     back: 'Back to my answers',
+    carryOn: 'This isn’t what’s happening, carry on',
+  },
+
+  // Shown instead of the medical urgent screen when someone's words suggest
+  // they may be thinking about ending their life or hurting themselves.
+  crisis: {
+    title: 'You don’t have to carry this alone.',
+    body: 'Thank you for putting that into words. If you are thinking about hurting yourself, please talk to someone now. These lines are free, day and night.',
+    actions: [
+      { id: 'counsellor', label: 'Call Tele-MANAS (14416)', note: 'Free · 24×7 · Trained counsellors' },
+      { id: 'emergency', label: 'Call emergency (112)', note: 'If you are in danger right now' },
+    ],
+    near: 'If you can, stay near someone you trust until you’ve talked to someone.',
   },
 
   notReady: {
     title: "That's okay. The door stays open.",
     sub: 'No pressure, no guilt. Pick whatever feels right.',
     options: [
-      { id: 'save', title: 'Save this and remind me later', body: 'We’ll keep your spot, only on this phone.' },
+      { id: 'save', title: 'Save this and remind me later', body: 'Kept only on this phone, with a calendar nudge.' },
       { id: 'expect', title: 'Read what to expect', body: 'A quick, calm idea of how a check-up goes.' },
-      { id: 'callback', title: 'Just get a callback', body: 'A health worker reaches out. You don’t make the first move.' },
+      { id: 'callback', title: 'Just talk to someone', body: 'Call 104, a government health helpline in many states.' },
     ],
     back: 'Actually, show me the steps',
+    savedTitle: 'Saved, only on this phone.',
+    savedBody: 'Want a quiet nudge tomorrow evening? Your calendar will remind you even when this app is closed.',
+    savedDone: 'Done for now',
+    icsSummary: 'A quiet minute for my health',
   },
 } as const
 

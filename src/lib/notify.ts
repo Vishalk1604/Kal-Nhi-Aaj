@@ -24,18 +24,28 @@ export async function requestNotificationPermission(): Promise<Permission> {
   }
 }
 
-export function fireNotification(title: string, body: string): boolean {
+export async function fireNotification(title: string, body: string): Promise<boolean> {
   if (!notificationsSupported() || Notification.permission !== 'granted') return false
   try {
-    new Notification(title, { body })
+    // Android Chrome only allows notifications through the service worker.
+    const registration = await navigator.serviceWorker?.getRegistration()
+    if (registration) await registration.showNotification(title, { body, icon: '/icon-192.png' })
+    else new Notification(title, { body, icon: '/icon-192.png' })
     return true
   } catch {
     return false
   }
 }
 
-/** Demo: fire a sample ping shortly, so the user sees what it looks like.
- *  (Real plan-time scheduling can't fire when the tab is closed.) */
-export function scheduleDemoPing(delayMs: number, title: string, body: string): number {
-  return window.setTimeout(() => fireNotification(title, body), delayMs)
+const LEAD_MS = 10 * 60_000
+let pending: number | undefined
+
+/** Ping 10 minutes before `at` (or at the moment itself when that is closer).
+ *  Works only while this tab stays open. A new plan replaces the old ping. */
+export function schedulePing(at: Date, title: string, body: string, now = Date.now()): void {
+  window.clearTimeout(pending)
+  const untilStart = at.getTime() - now
+  if (untilStart <= 0) return
+  const delay = untilStart > LEAD_MS ? untilStart - LEAD_MS : untilStart
+  pending = window.setTimeout(() => void fireNotification(title, body), delay)
 }

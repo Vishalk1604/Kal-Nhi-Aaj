@@ -5,7 +5,7 @@ import { ProgressHint } from '../components/ProgressHint'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { TextButton } from '../components/TextButton'
 import { NextStepCard } from '../components/NextStepCard'
-import { NEXT_STEPS } from '../content/nextSteps'
+import { nextStepsFor } from '../content/nextSteps'
 import { copy } from '../content/copy.en'
 
 export function NextStep() {
@@ -38,7 +38,7 @@ export function NextStep() {
         </p>
 
         <div className="mt-5 space-y-3">
-          {NEXT_STEPS.map((option) => (
+          {nextStepsFor(journey).map((option) => (
             <NextStepCard
               key={option.id}
               option={option}

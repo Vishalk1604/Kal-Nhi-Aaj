@@ -11,9 +11,9 @@
   --surface: #fffdfb;
   --peach-soft: #f7dfcb;
   --terracotta: #e0795a;
-  --terracotta-d: #b9512f;
+  --terracotta-d: #a84626;
   --sage: #8fa98a;
-  --sage-d: #5e7a59;
+  --sage-d: #4f6b4a;
   --ink: #2b2420;
   --ink-soft: #7a6f68;
   --urgent: #c73e1d;
@@ -38,8 +38,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: '"Nunito Sans"', system-ui, sans-serif;
-  font-family: 'Nunito Sans', system-ui, sans-serif;
+  font-family: 'Nunito Sans Variable', system-ui, sans-serif;
 }
 
 @layer base {
@@ -54,6 +53,10 @@ body {
   }
   button {
     font-family: inherit;
+  }
+  /* Headings take focus on screen change for screen readers, not for show */
+  h1:focus {
+    outline: none;
   }
   /* Keyboard focus rings — warm, visible, never harsh */
   :focus-visible {

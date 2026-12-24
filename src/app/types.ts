@@ -24,17 +24,20 @@ export type Followups = {
   [k: string]: string | undefined
 }
 
+export type RedFlagKind = 'emergency' | 'crisis'
+
 export type UrgencyBand = 'when-you-can' | 'soon' | 'today'
 
-export type ChosenStep = 'teleconsult' | 'nearest' | 'callback' | null
+export type ChosenStep = 'teleconsult' | 'nearest' | 'callback' | 'counsellor' | null
 
 export type Plan = {
   cue?: string
   time?: string
+  at?: string // ISO — the exact moment cue + time resolve to
   reminderSet?: boolean
 }
 
-export type JourneyStatus = 'planned' | 'completed' | 'rescheduling' | null
+export type JourneyStatus = 'planned' | 'saved' | 'completed' | 'rescheduling' | null
 
 export type HistoryEntry = {
   date: string
@@ -69,7 +72,9 @@ export type Journey = {
   concern?: Concern
   followups?: Followups
   urgencyBand?: UrgencyBand
-  redFlag?: boolean
+  redFlag?: RedFlagKind | null // set → the flow routes to the urgent screen
+  redFlagAt?: 'concern' | 'followups' // which screen raised it
+  redFlagSeen?: RedFlagKind // they saw it and chose to carry on
   chosenStep?: ChosenStep
   plan?: Plan
   buddyShared?: boolean

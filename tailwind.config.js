@@ -10,11 +10,11 @@ export default {
         peach: '#F7DFCB', // affirmation backgrounds, soft highlights
         terracotta: {
           DEFAULT: '#E0795A', // primary accent — warm, used with restraint
-          d: '#B9512F', // pressed / strong accent text on light
+          d: '#A84626', // pressed / strong accent text on light
         },
         sage: {
           DEFAULT: '#8FA98A', // calm / reassurance / "go" moments
-          d: '#5E7A59', // sage text on light
+          d: '#4F6B4A', // sage text on light
         },
         ink: {
           DEFAULT: '#2B2420', // warm near-black for text (never pure #000)
@@ -24,8 +24,8 @@ export default {
         line: 'rgba(43,36,32,0.10)', // hairline borders
       },
       fontFamily: {
-        display: ['"Baloo 2"', 'system-ui', 'sans-serif'],
-        body: ['"Nunito Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Baloo 2 Variable"', 'system-ui', 'sans-serif'],
+        body: ['"Nunito Sans Variable"', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         // mobile type scale — sentence case everywhere

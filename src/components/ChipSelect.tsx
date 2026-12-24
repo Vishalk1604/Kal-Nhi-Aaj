@@ -13,15 +13,18 @@ type Props = {
   /** Stack as full-width rows (nicer for one-question-at-a-time answers). */
   stacked?: boolean
   className?: string
+  /** Names the group for screen readers. */
+  label?: string
 }
 
-export function ChipSelect({ options, value, onChange, multi = false, stacked = false, className = '' }: Props) {
+export function ChipSelect({ options, value, onChange, multi = false, stacked = false, className = '', label }: Props) {
   const isSelected = (opt: string) =>
     multi ? Array.isArray(value) && value.includes(opt) : value === opt
 
   return (
     <div
       role={multi ? 'group' : 'radiogroup'}
+      aria-label={label}
       className={[stacked ? 'flex flex-col gap-2.5' : 'flex flex-wrap gap-2.5', className].join(' ')}
     >
       {options.map((opt) => {
@@ -40,7 +43,7 @@ export function ChipSelect({ options, value, onChange, multi = false, stacked = 
               'font-body text-body font-bold transition-colors',
               stacked ? 'w-full justify-between text-left' : 'justify-center',
               selected
-                ? 'bg-terracotta text-surface shadow-chip'
+                ? 'bg-terracotta-d text-surface shadow-chip'
                 : 'border border-line bg-surface text-ink hover:bg-peach/40',
             ].join(' ')}
           >

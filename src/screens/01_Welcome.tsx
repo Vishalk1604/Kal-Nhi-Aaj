@@ -10,11 +10,14 @@ import { TextButton } from '../components/TextButton'
 import { Disclaimer } from '../components/Disclaimer'
 import { MotivationAvatar } from '../components/MotivationAvatar'
 import { Landing } from '../components/Landing'
+import { ActionLink } from '../components/ActionLink'
+import { nextStepById } from '../content/nextSteps'
+import { dayLabel } from '../lib/planOptions'
 import { copy } from '../content/copy.en'
 import { relativeWhen } from '../lib/time'
 
 export function Welcome() {
-  const { journey, next, patch, reset } = useJourney()
+  const { journey, next, goTo, patch, reset } = useJourney()
   const [confirming, setConfirming] = useState(false)
 
   const returning = Boolean(journey.visitedBefore && journey.lastConcernSummary)
@@ -23,6 +26,8 @@ export function Welcome() {
   if (!returning) return <Landing onStart={next} />
 
   const when = relativeWhen(journey.lastVisit)
+  const plan = journey.status === 'planned' ? journey.plan : undefined
+  const step = nextStepById(journey.chosenStep)
 
   // Start a NEW check-in: keep who they are (motivation, care circle, history)
   // but clear last time's concern so they begin fresh.
@@ -32,6 +37,7 @@ export function Welcome() {
       followups: undefined,
       urgencyBand: undefined,
       redFlag: undefined,
+      redFlagSeen: undefined,
       chosenStep: undefined,
       plan: undefined,
       status: undefined,
@@ -67,7 +73,7 @@ export function Welcome() {
   )
 
   return (
-    <ScreenShell center footer={footer}>
+    <ScreenShell center footer={footer} contentClassName="!pb-56">
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -89,6 +95,23 @@ export function Welcome() {
         <p className="mt-3 max-w-[300px] text-pretty font-body text-body text-ink-soft">
           {copy.welcome.returningSub}
         </p>
+
+        {/* The plan they made, with the number or link right there. */}
+        {plan && step && (
+          <div className="mt-6 w-full max-w-[330px] rounded-card border border-line bg-surface p-4 text-left shadow-soft">
+            <h2 className="font-body text-caption font-bold text-ink-soft">{copy.welcome.planHeading}</h2>
+            <p className="mt-1 font-display text-[16px] font-bold text-ink">{step.title}</p>
+            {plan.at && (
+              <p className="font-body text-body text-ink-soft">
+                {dayLabel(new Date(plan.at))}, around {plan.time}
+              </p>
+            )}
+            <ActionLink step={step} className="mt-3" />
+            <div className="flex justify-center">
+              <TextButton onClick={() => goTo('followuplater')}>{copy.welcome.howDidItGo}</TextButton>
+            </div>
+          </div>
+        )}
       </motion.div>
     </ScreenShell>
   )

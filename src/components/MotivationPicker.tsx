@@ -23,17 +23,19 @@ type Props = {
 export function MotivationPicker({ value, photoDataUrl, onSelect, onPhoto, onRemovePhoto }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     e.target.value = '' // allow re-picking the same file
     if (!file) return
     setBusy(true)
+    setFailed(false)
     try {
       const url = await fileToDownscaledDataUrl(file)
       onPhoto(url)
     } catch {
-      // ignore — the user can simply pick an avatar instead
+      setFailed(true)
     } finally {
       setBusy(false)
     }
@@ -130,8 +132,8 @@ export function MotivationPicker({ value, photoDataUrl, onSelect, onPhoto, onRem
         </button>
       )}
 
-      <p className="mt-2 flex items-center justify-center gap-1.5 font-body text-caption text-ink-soft">
-        {copy.motivation.photoNote}
+      <p role="status" className="mt-2 flex items-center justify-center gap-1.5 font-body text-caption text-ink-soft">
+        {failed ? copy.motivation.photoFailed : copy.motivation.photoNote}
       </p>
     </div>
   )

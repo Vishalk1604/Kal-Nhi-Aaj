@@ -4,7 +4,8 @@
 // Direction (+1/-1) tilts the slide; reduced-motion keeps an instant fade.
 // ---------------------------------------------------------------------------
 
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'framer-motion'
 import { useJourney } from './app/useJourney'
 import type { StepId } from './app/steps'
 import { PhoneFrame } from './components/PhoneFrame'
@@ -43,10 +44,39 @@ const SCREENS: Record<StepId, React.ComponentType> = {
   notready: NotReady,
 }
 
+/** Wraps the live screen. While it animates out it must ignore taps: a second
+ *  tap on "Continue" would otherwise skip the screen that is arriving. */
+function ScreenSlot({ step, announce }: { step: StepId; announce: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const present = useIsPresent()
+  // Hold on to our own screen: `step` has already moved on while we exit.
+  const Screen = useRef(SCREENS[step] ?? Welcome).current
+
+  useEffect(() => {
+    ref.current?.toggleAttribute('inert', !present)
+  }, [present])
+
+  // Move focus to the new heading so screen readers announce the new screen.
+  useEffect(() => {
+    if (!announce) return
+    const heading = ref.current?.querySelector('h1')
+    heading?.setAttribute('tabindex', '-1')
+    heading?.focus({ preventScroll: true })
+  }, [announce])
+
+  return (
+    <div ref={ref} className="h-full">
+      <Screen />
+    </div>
+  )
+}
+
 export function App() {
   const { step, direction } = useJourney()
   const reduce = useReducedMotion()
-  const Screen = SCREENS[step] ?? Welcome
+  const firstStep = useRef(step)
+  const moved = useRef(false)
+  if (step !== firstStep.current) moved.current = true
 
   const slide = reduce ? 0 : 14
   const variants = {
@@ -70,7 +100,7 @@ export function App() {
               transition={{ type: 'spring', stiffness: 120, damping: 20, opacity: { duration: 0.25 } }}
               className="absolute inset-0"
             >
-              <Screen />
+              <ScreenSlot step={step} announce={moved.current} />
             </motion.div>
           </AnimatePresence>
         </div>

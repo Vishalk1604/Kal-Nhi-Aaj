@@ -8,9 +8,9 @@ import { Check } from 'lucide-react'
 import type { NextStepOption } from '../content/nextSteps'
 
 const COST_TONE: Record<NextStepOption['costTone'], { bg: string; fg: string }> = {
-  free: { bg: 'rgba(143,169,138,0.18)', fg: '#5E7A59' },
-  low: { bg: 'rgba(224,121,90,0.16)', fg: '#B9512F' },
-  scheme: { bg: 'rgba(247,223,203,0.7)', fg: '#B9512F' },
+  free: { bg: 'rgba(143,169,138,0.18)', fg: '#4F6B4A' },
+  low: { bg: 'rgba(224,121,90,0.16)', fg: '#A84626' },
+  scheme: { bg: 'rgba(247,223,203,0.7)', fg: '#A84626' },
 }
 
 type Props = {
@@ -35,7 +35,7 @@ export function NextStepCard({ option, selected, onSelect }: Props) {
         selected ? 'border-terracotta bg-peach/40 shadow-soft' : 'border-line bg-surface hover:bg-peach/20',
       ].join(' ')}
     >
-      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-terracotta/12 text-terracotta-d">
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-terracotta/[0.12] text-terracotta-d">
         <Icon size={24} strokeWidth={2.2} aria-hidden="true" />
       </span>
 

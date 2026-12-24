@@ -14,7 +14,7 @@ export function Understand() {
   const { journey, next, back } = useJourney()
   const band = journey.urgencyBand ?? 'when-you-can'
   const type = journey.motivation?.type ?? 'self'
-  const isSelf = type === 'self'
+  const isSelf = type === 'self' || type === 'work'
   const overlay = isSelf
     ? "You're doing this for you. Let's take the next step."
     : copy.understand.overlay

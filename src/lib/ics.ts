@@ -24,41 +24,6 @@ function fmtUtc(d: Date): string {
   )
 }
 
-function parseTime(time?: string): { h: number; m: number } | null {
-  if (!time) return null
-  const match = time.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i)
-  if (!match) return null
-  let h = parseInt(match[1], 10)
-  const m = parseInt(match[2], 10)
-  const ap = match[3]?.toUpperCase()
-  if (ap === 'PM' && h < 12) h += 12
-  if (ap === 'AM' && h === 12) h = 0
-  return { h, m }
-}
-
-/** Turn the chosen cue + time into a concrete Date. Conservative: never in the
- *  past — nudges forward to the next sensible occurrence. */
-export function planToDate(cue?: string, time?: string, now: Date = new Date()): Date {
-  const base = new Date(now)
-  base.setSeconds(0, 0)
-  const target = new Date(base)
-  const c = (cue ?? '').toLowerCase()
-
-  if (c.includes('saturday')) {
-    const add = ((6 - target.getDay()) + 7) % 7 || 7 // next Saturday (not today)
-    target.setDate(target.getDate() + add)
-  } else if (c.includes('tomorrow')) {
-    target.setDate(target.getDate() + 1)
-  } // "tonight" / "lunch break" / default → today
-
-  const t = parseTime(time)
-  target.setHours(t ? t.h : 9, t ? t.m : 0, 0, 0)
-
-  // If that moment has already passed today, push to tomorrow.
-  if (target.getTime() <= base.getTime()) target.setDate(target.getDate() + 1)
-  return target
-}
-
 function escapeText(s: string): string {
   return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
 }

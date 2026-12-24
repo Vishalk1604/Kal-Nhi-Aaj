@@ -5,23 +5,62 @@ import { Bookmark, BookOpen, PhoneCall, ChevronRight } from 'lucide-react'
 import { useJourney } from '../app/useJourney'
 import { ScreenShell } from '../components/ScreenShell'
 import { TextButton } from '../components/TextButton'
+import { PrimaryButton } from '../components/PrimaryButton'
+import { SecondaryButton } from '../components/SecondaryButton'
+import { buildIcs, downloadIcs } from '../lib/ics'
+import { appUrl } from '../lib/share'
+import { recordOutcome } from '../lib/summary'
 import { copy } from '../content/copy.en'
 
 const ICONS = { save: Bookmark, expect: BookOpen, callback: PhoneCall }
 
 export function NotReady() {
-  const { patch, back, goTo } = useJourney()
+  const { journey, patch, back, goTo, home } = useJourney()
+  const [saved, setSaved] = useState(false)
+  const [nudged, setNudged] = useState(false)
   const [showExpect, setShowExpect] = useState(false)
 
   function choose(id: string) {
     if (id === 'save') {
-      goTo('followuplater')
+      if (journey.status !== 'saved') patch(recordOutcome(journey, 'saved'))
+      setSaved(true)
     } else if (id === 'callback') {
       patch({ chosenStep: 'callback' })
       goTo('plan')
     } else {
       setShowExpect((v) => !v)
     }
+  }
+
+  function nudgeTomorrow() {
+    const start = new Date()
+    start.setDate(start.getDate() + 1)
+    start.setHours(19, 30, 0, 0)
+    const ics = buildIcs({
+      start,
+      summary: copy.notReady.icsSummary,
+      description: `From Kal Nahi, Aaj: ${appUrl()}`,
+      alarmMinutesBefore: 0,
+    })
+    if (downloadIcs('health-reminder.ics', ics)) setNudged(true)
+  }
+
+  if (saved) {
+    return (
+      <ScreenShell
+        center
+        onBack={() => setSaved(false)}
+        footer={<PrimaryButton onClick={home}>{copy.notReady.savedDone}</PrimaryButton>}
+      >
+        <div className="text-center" role="status">
+          <h1 className="text-balance font-display text-display-sm text-ink">{copy.notReady.savedTitle}</h1>
+          <p className="mt-3 font-body text-body text-ink-soft">{copy.notReady.savedBody}</p>
+          <SecondaryButton className="mt-6" onClick={nudgeTomorrow}>
+            {nudged ? copy.plan.addedToCalendar : copy.plan.addToCalendar}
+          </SecondaryButton>
+        </div>
+      </ScreenShell>
+    )
   }
 
   return (

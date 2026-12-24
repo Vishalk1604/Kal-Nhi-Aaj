@@ -72,13 +72,15 @@ export function ScreenShell({
         className={[
           'scroll-area relative z-10 min-h-0 flex-1 overflow-y-auto px-screen',
           hasHeader ? 'pt-2' : 'pt-4',
-          center ? 'flex flex-col justify-center' : '',
+          center ? 'flex flex-col' : '',
           // leave room so the last line can scroll up clear of the dissolving CTA
           footer ? 'pb-36' : center ? 'pb-2' : 'pb-5',
           contentClassName,
         ].join(' ')}
       >
-        {children}
+        {/* Auto margins centre short content but, unlike justify-center, never
+            push tall content off the top where it can't be scrolled to. */}
+        {center ? <div className="my-auto w-full">{children}</div> : children}
       </div>
 
       {/* CTA region: the content dissolves into it (a masked backdrop blur + a

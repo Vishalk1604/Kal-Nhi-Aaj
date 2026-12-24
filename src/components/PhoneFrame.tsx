@@ -10,9 +10,12 @@ function StatusBar() {
   return (
     // Mock chrome is part of the desktop phone-mockup only. On a real phone we
     // hide it so the app uses the full height (and the OS shows the real bar).
-    <div className="hidden h-11 shrink-0 items-center justify-between px-7 pt-1 text-ink sm:flex">
+    <div
+      aria-hidden="true"
+      className="hidden h-11 shrink-0 items-center justify-between px-7 pt-1 text-ink sm:flex"
+    >
       <span className="font-body text-[15px] font-bold tracking-tight">9:41</span>
-      <div className="flex items-center gap-1.5" aria-hidden="true">
+      <div className="flex items-center gap-1.5">
         <Signal size={16} strokeWidth={2.5} />
         <Wifi size={16} strokeWidth={2.5} />
         <BatteryFull size={20} strokeWidth={2} />

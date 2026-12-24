@@ -14,7 +14,7 @@ export function buildWhatsAppUrl(text: string): string {
   return `https://wa.me/?text=${encodeURIComponent(text)}`
 }
 
-export type ShareResult = 'shared' | 'whatsapp' | 'copied' | 'failed'
+export type ShareResult = 'shared' | 'whatsapp' | 'copied' | 'cancelled' | 'failed'
 
 /**
  * Prefer the native share sheet (gives WhatsApp, SMS, etc.); otherwise open
@@ -28,8 +28,10 @@ export async function shareOrFallback(opts: { title?: string; text: string }): P
     try {
       await nav.share({ title, text })
       return 'shared'
-    } catch {
-      // user cancelled or share failed — fall through to other options
+    } catch (err) {
+      // They closed the share sheet: respect that, don't open WhatsApp instead.
+      if (err instanceof DOMException && err.name === 'AbortError') return 'cancelled'
+      // Anything else — fall through to the other options.
     }
   }
 

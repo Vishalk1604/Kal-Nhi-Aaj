@@ -12,8 +12,8 @@ export function PrimaryButton({ children, className = '', fullWidth = true, type
       className={[
         fullWidth ? 'w-full' : '',
         'inline-flex min-h-[56px] items-center justify-center gap-2 rounded-button px-6',
-        'bg-terracotta text-surface font-body text-body-lg font-bold',
-        'shadow-soft transition-colors hover:bg-terracotta-d',
+        'bg-terracotta-d text-surface font-body text-body-lg font-bold',
+        'shadow-soft transition hover:brightness-90',
         'disabled:cursor-not-allowed disabled:bg-ink-soft/40 disabled:text-surface/80 disabled:shadow-none',
         className,
       ].join(' ')}
